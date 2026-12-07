@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { MobileNav } from "./MobileNav";
-import { images } from "@/lib/images";
 
 export const NAV = [
   { href: "/", label: "Home" },
@@ -15,21 +14,25 @@ export const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** Dark luxury navigation: wordmark left, links centre, one strong booking button right. */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur-sm border-b border-champagne">
-      <div className="wrap flex h-16 md:h-20 items-center justify-between gap-6">
-        <Link href="/" aria-label="Bellissimo Hair Salon – home" className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={images.logo} alt="Bellissimo" className="h-9 md:h-11 w-auto" />
+    <header className="on-dark sticky top-0 z-40 bg-nav text-ivory border-b border-white/10">
+      <div className="wrap flex h-[4.25rem] md:h-24 items-center justify-between gap-3 sm:gap-6">
+        <Link href="/" className="group flex items-center gap-3 shrink-0">
+          <span aria-hidden className="grid size-10 md:size-12 place-items-center rounded-full border border-accent/70 font-[family-name:var(--font-display)] text-xl md:text-2xl text-accent transition-colors group-hover:bg-accent group-hover:text-ink">B</span>
+          <span className="leading-none">
+            <span className="block font-[family-name:var(--font-display)] text-[1.35rem] md:text-[1.7rem] tracking-wide text-ivory">Bellissimo</span>
+            <span className="mt-1 hidden sm:block text-[0.62rem] md:text-[0.68rem] tracking-[0.34em] uppercase text-ivory/70">Hair Salon · Islamabad</span>
+          </span>
         </Link>
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-5 xl:gap-8 text-[0.82rem] tracking-wide">
+        <nav aria-label="Primary" className="hidden xl:flex items-center gap-8 text-[0.82rem] tracking-wide">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-charcoal hover:text-bronze transition-colors">{n.label}</Link>
+            <Link key={n.href} href={n.href} className="nav-link text-ivory/85 hover:text-accent-hover transition-colors">{n.label}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/book" className="btn btn-solid hidden sm:inline-flex !min-h-10 !px-5">Book</Link>
+          <Link href="/book" className="btn btn-solid hidden sm:inline-flex !min-h-11 !px-6">Book now</Link>
           <MobileNav items={NAV} />
         </div>
       </div>

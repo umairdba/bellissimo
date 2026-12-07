@@ -14,10 +14,10 @@ export default async function Reviews() {
   return (
     <div className="wrap pt-14 md:pt-20 max-w-3xl mx-0 md:mx-auto">
       <SectionHeading as="h1" eyebrow="Kind words" title="Customer reviews">{count > 0 ? `${average} out of 5 from ${count} review${count === 1 ? "" : "s"}.` : "Reviews from our customers will appear here."}</SectionHeading>
-      <ul className="mt-10 space-y-8">
+      <ul className="mt-10 space-y-5">
         {reviews.map((r) => (
-          <li key={r.id} className="border-t border-champagne pt-5">
-            <p role="img" aria-label={`${r.rating} out of 5`} className="text-lg">{"★".repeat(r.rating)}<span className="text-champagne">{"★".repeat(5 - r.rating)}</span></p>
+          <li key={r.id} className="card p-6 md:p-7">
+            <p role="img" aria-label={`${r.rating} out of 5`} className="text-lg text-copper">{"★".repeat(r.rating)}<span className="text-champagne">{"★".repeat(5 - r.rating)}</span></p>
             {r.comment && <p className="mt-2 leading-relaxed">{r.comment}</p>}
             <p className="mt-2 text-sm text-stone">{r.name}{r.staff ? ` · seen by ${r.staff}` : ""} · {fmtDate(new Date(r.at))}</p>
           </li>

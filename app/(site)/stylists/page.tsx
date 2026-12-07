@@ -16,16 +16,16 @@ export default async function Stylists() {
       <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((s) => (
           <li key={s.slug}>
-            <Link href={`/stylists/${s.slug}`} className="group block">
-              <div className="aspect-[4/5] bg-cream border border-champagne overflow-hidden">
+            <Link href={`/stylists/${s.slug}`} className="card card-hover group block overflow-hidden">
+              <div className="aspect-[4/5] bg-cream overflow-hidden">
                 {s.photo_url
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={s.photo_url} alt={s.display_name} className="size-full object-cover" loading="lazy" />
                   : <div className="size-full grid place-items-center font-[family-name:var(--font-display)] text-6xl text-bronze-dark" aria-hidden="true">{s.display_name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</div>}
               </div>
-              <h2 className="mt-4 text-2xl group-hover:text-bronze-dark">{s.display_name} {s.is_demo && <SampleBadge>Demo</SampleBadge>}</h2>
-              <p className="text-sm text-stone">{[s.title, s.years_experience !== null ? `${s.years_experience} years` : null].filter(Boolean).join(" · ")}</p>
-              {s.specialties && <p className="mt-1 text-sm">{s.specialties}</p>}
+              <h2 className="mt-5 px-5 text-2xl group-hover:text-bronze-dark">{s.display_name} {s.is_demo && <SampleBadge>Demo</SampleBadge>}</h2>
+              <p className="px-5 text-sm text-stone">{[s.title, s.years_experience !== null ? `${s.years_experience} years` : null].filter(Boolean).join(" · ")}</p>
+              {s.specialties && <p className="mt-1 px-5 text-sm">{s.specialties}</p>}<span className="block h-5" />
             </Link>
           </li>
         ))}

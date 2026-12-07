@@ -14,7 +14,7 @@ export default async function Poster() {
   await requireAdmin();
   const [salon, base] = await Promise.all([getSalon(), getSiteUrl()]);
   const url = `${base}/book`;
-  const svg = await QRCode.toString(url, { type: "svg", margin: 1, width: 280, color: { dark: "#1c1917", light: "#ffffff" } });
+  const svg = await QRCode.toString(url, { type: "svg", margin: 1, width: 280, color: { dark: "#0f0f10", light: "#ffffff" } });
   const local = /localhost|127\.0\.0\.1/.test(url);
   return (
     <div>

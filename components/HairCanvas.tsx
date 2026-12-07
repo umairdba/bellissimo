@@ -38,7 +38,7 @@ export function HairCanvas() {
           x: rnd(-60, W * 0.7), y: rnd(H * 0.3, H + 40), len: rnd(W * 0.3, W * 0.62),
           ang: rnd(-0.55, -0.15), curl: rnd(-60, 60), ph: rnd(0, 6.28), sp: rnd(0.4, 1),
           w: near ? rnd(1.4, 2.4) : rnd(0.5, 1.1), a: near ? rnd(0.1, 0.18) : rnd(0.1, 0.3),
-          blur: near, col: Math.random() < 0.55 ? "217,204,182" : "232,113,74",
+          blur: near, col: Math.random() < 0.55 ? "217,204,182" : "249,115,22",
         };
       });
     };
@@ -66,7 +66,7 @@ export function HairCanvas() {
       }
       // comb
       c.save(); c.translate(cx, H / 2); c.rotate(-0.35);
-      c.fillStyle = `rgba(232,113,74,${0.2 * VIS})`; c.fillRect(-9, -H * 0.6, 18, H * 1.2);
+      c.fillStyle = `rgba(249,115,22,${0.2 * VIS})`; c.fillRect(-9, -H * 0.6, 18, H * 1.2);
       for (let k = -H * 0.6; k < H * 0.6; k += 7) c.fillRect(-43, k, 34, 2.4);
       c.restore();
       // scissors
@@ -75,7 +75,7 @@ export function HairCanvas() {
       c.fillStyle = `rgba(217,204,182,${0.3 * VIS})`;
       c.save(); c.rotate(-a); c.beginPath(); c.moveTo(0, 0); c.lineTo(-120, -5); c.lineTo(-120, 2); c.closePath(); c.fill(); c.restore();
       c.save(); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.lineTo(-120, 5); c.lineTo(-120, -2); c.closePath(); c.fill(); c.restore();
-      c.strokeStyle = `rgba(232,113,74,${0.35 * VIS})`; c.lineWidth = 3;
+      c.strokeStyle = `rgba(249,115,22,${0.35 * VIS})`; c.lineWidth = 3;
       c.beginPath(); c.arc(34, -18, 13, 0, 6.28); c.stroke(); c.beginPath(); c.arc(34, 18, 13, 0, 6.28); c.stroke();
       c.restore();
       const closed = a < 0.16;

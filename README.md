@@ -141,3 +141,10 @@ Admin > Staff: "Choose a picture" uploads from the phone or computer. The pictur
 ## One-paste database script
 `db/deploy/bellissimo-full.sql` rebuilds the whole database on PostgreSQL 16 (Neon etc.): drops every Bellissimo table/type/function/sequence, creates the full schema (migrations 001-015), loads the lookup data (branch, categories, services, staff, schedules, settings) and 30 days of marked DEMO data (customers, bookings, payments, receipts, 138 reviews, vouchers, packages, quiet-hour rules, promotions, inventory). Safe to run again; it resets everything.
 The first admin is created by the app from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (set them in the host). Remove demo data later in Admin > Data. Regenerate the file whenever a migration is added.
+
+## Phase 11: luxury redesign (dark hero, cream content)
+- **Palette:** night #0F0F10, nav #151515, dark card #1F1F1F, copper #D97706 / accent #F97316 / hover #FB923C, cream #FAF8F5 and #F5EFE6, borders #E7E2DA. Text on cream uses a deeper copper (#A04A08) and muted #5B6270 so contrast stays AA. Tokens live in `app/globals.css` (`@theme`).
+- **Dark:** top strip, navigation, hero, "one tap away" booking band, footer. **Cream:** services, stylists, packages, reviews, contact, visit.
+- **Buttons:** primary = copper gradient with dark text (white text on orange fails contrast), lift on hover; secondary = outline.
+- **New:** hero trust cards (rating, online discount), "Most requested" tap-to-book cards, numbered "why" list, review cards with average rating, phone-only sticky Call / Book bar, card styling on service, stylist, package and review pages.
+- Kept: opening curtain, hair-cutting canvas, slow image drift, scroll reveals and the scissors divider.

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getBanner } from "@/lib/admin/features";
 import { bannerVisible, openStatus } from "@/lib/openstatus";
 import { localDate } from "@/lib/time";
+import { MobileBookBar } from "@/components/MobileBookBar";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:text-ivory focus:px-4 focus:py-2">Skip to content</a>
       {(status || showBanner) && (
-        <div className="bg-ink text-ivory text-[0.8rem]" data-topstrip>
+        <div className="on-dark bg-ink text-ivory text-[0.8rem] border-b border-white/10" data-topstrip>
           <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
             {showBanner ? (banner.link ? <Link href={banner.link} className="underline underline-offset-4 decoration-champagne/60 hover:decoration-champagne">{banner.text}</Link> : <p>{banner.text}</p>) : <span />}
             {status && <p data-open-status className="flex items-center gap-2"><span aria-hidden className={`inline-block size-2 rounded-full ${status.open ? "bg-[#7fd1a0]" : "bg-champagne/60"}`} />{status.label}</p>}
@@ -38,6 +39,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Header />
       <main id="main" className="flex-1">{children}</main>
       <Footer salon={salon} />
+      <div aria-hidden className="h-20 sm:hidden bg-ink" />
+      <MobileBookBar phone={salon.phone} />
     </>
   );
 }

@@ -36,7 +36,7 @@ export default async function Contact() {
           <ContactForm />
         </div>
       </div>
-      <div className="mt-16 border border-champagne h-96"><MapEmbed address={s.address} /></div>
+      <div className="card overflow-hidden mt-16 h-96"><MapEmbed address={s.address} /></div>
     </div>
   );
 }

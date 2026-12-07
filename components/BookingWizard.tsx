@@ -189,7 +189,7 @@ export function BookingWizard({ categories, advance, initialSlug, packages = [],
                 <legend className="font-[family-name:var(--font-display)] text-xl pb-2 border-b border-ink w-full">{c.name}</legend>
                 {c.services.map((s) => (
                   <label key={s.id} className="flex items-center gap-4 py-3.5 border-b border-champagne cursor-pointer">
-                    <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} className="size-5 accent-[#b5390a]" />
+                    <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} className="size-5 accent-[#a04a08]" />
                     <span className="flex-1">{s.name}<span className="block text-xs text-stone">Approx. {duration(s.duration)}</span></span>
                     <span className="font-[family-name:var(--font-display)]">{pkr(s.price)}</span>
                   </label>

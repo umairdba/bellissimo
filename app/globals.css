@@ -1,23 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f3ece0;
-  --color-cream: #ebe1d0;
-  --color-champagne: #d9ccb6;
-  --color-ink: #1c1917;
-  --color-charcoal: #2a2522;
-  --color-stone: #62594f;
-  --color-bronze: #b5390a;
-  --color-bronze-dark: #9a3208;
+  /* light, premium cream surfaces */
+  --color-ivory: #faf8f5;      /* page */
+  --color-cream: #f5efe6;      /* soft cream bands */
+  --color-champagne: #e7e2da;  /* borders; also soft text on dark */
+  --color-stone: #5b6270;      /* muted text (AA on every cream) */
+  /* dark luxury surfaces */
+  --color-ink: #0f0f10;        /* hero, footer, CTA bands, headings */
+  --color-nav: #151515;
+  --color-panel: #1f1f1f;      /* cards on dark */
+  --color-charcoal: #1f1f1f;   /* body text */
+  /* copper accents: bright ones on dark, deeper ones for text on cream */
+  --color-copper: #d97706;
+  --color-accent: #f97316;
+  --color-accent-hover: #fb923c;
+  --color-bronze: #a04a08;
+  --color-bronze-dark: #8a3f06;
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { background: var(--color-ivory); color: var(--color-charcoal); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
   :focus-visible { outline: 2px solid var(--color-bronze); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--color-accent); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
 
@@ -25,12 +34,16 @@
   /* italic serif accent word with a burnt-orange underline stroke */
   .accent { font-style: italic; position: relative; white-space: nowrap; }
   .accent::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.08em; height: 0.09em; background: var(--color-bronze); border-radius: 99px; transform: rotate(-0.8deg); }
-  .on-dark .accent::after, .accent-dark::after { background: #e8714a; }
+  .on-dark .accent, .accent-dark { color: var(--color-accent); }
+  .on-dark .accent::after, .accent-dark::after { background: var(--color-accent); }
   .eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--color-bronze); }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0 1.75rem; border-radius: 999px;
-         font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; transition: background-color .25s, color .25s, border-color .25s; }
-  .btn-solid { background: var(--color-bronze); color: var(--color-ivory); }
-  .btn-solid:hover { background: var(--color-ink); }
+         font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; transition: background-color .25s, color .25s, border-color .25s, transform .25s, box-shadow .25s; }
+  /* primary: copper, with ink text (6:1 contrast; white would fail) */
+  .btn-solid { background-image: linear-gradient(135deg, var(--color-copper), var(--color-accent)); color: var(--color-ink); font-weight: 600;
+               box-shadow: 0 8px 20px -8px rgba(217, 119, 6, .65), inset 0 1px 0 rgba(255, 255, 255, .25); }
+  .btn-solid:hover { background-image: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover)); transform: translateY(-2px); box-shadow: 0 14px 26px -10px rgba(249, 115, 22, .7), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .btn-solid:active { transform: translateY(0); }
   .btn-line { border: 1px solid currentColor; }
   .btn-line:hover { background: var(--color-ink); color: var(--color-ivory); border-color: var(--color-ink); }
   .wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
@@ -91,8 +104,19 @@
 .btn-line::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-ink); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
 .btn-line:hover::before { transform: none; }
 .btn-line:hover { background: transparent; }
-.btn-solid:hover { background: var(--color-bronze-dark); }
 
 /* cards: arrow and rule respond to hover */
 .lift { transition: transform .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s; }
 .lift:hover { transform: translateY(-3px); }
+
+/* ---------- Luxury surfaces ---------- */
+.card { background: #fff; border: 1px solid var(--color-champagne); border-radius: 1rem;
+        box-shadow: 0 1px 2px rgba(15, 15, 16, .04), 0 18px 36px -24px rgba(15, 15, 16, .28); }
+.card-hover { transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s, border-color .35s; }
+.card-hover:hover { transform: translateY(-4px); border-color: rgba(217, 119, 6, .45); box-shadow: 0 1px 2px rgba(15, 15, 16, .04), 0 26px 44px -22px rgba(15, 15, 16, .38); }
+.card-dark { background: var(--color-panel); border: 1px solid rgba(255, 255, 255, .08); border-radius: 1rem; color: var(--color-ivory); }
+.on-dark .eyebrow, .eyebrow.on-dark { color: var(--color-accent); }
+.nav-link { position: relative; padding-block: .5rem; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: .1rem; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+.rule-copper { width: 3rem; height: 2px; background: linear-gradient(90deg, var(--color-copper), var(--color-accent)); border-radius: 2px; }

@@ -17,10 +17,11 @@ export function ServiceCatalog({ categories }: { categories: ServiceCategory[] }
       <div className="space-y-14">
         {categories.map((c) => (
           <section key={c.id} id={c.slug} className="scroll-mt-28">
-            <h2 className="text-2xl md:text-3xl pb-3 border-b border-ink">{c.name}</h2>
-            <ul>
+            <h2 className="text-2xl md:text-3xl">{c.name}</h2>
+            <div className="rule-copper mt-3" />
+            <ul className="card mt-6 min-w-0 divide-y divide-champagne overflow-hidden">
               {c.services.map((s) => (
-                <li key={s.id} className="flex items-baseline gap-4 py-4 border-b border-champagne">
+                <li key={s.id} className="flex items-center gap-3 sm:gap-4 px-4 md:px-7 py-4 transition-colors hover:bg-cream/70">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
                       {s.name} {s.isPlaceholder && <SampleBadge />}
@@ -35,7 +36,7 @@ export function ServiceCatalog({ categories }: { categories: ServiceCategory[] }
                       : <p className="text-xs text-stone">Price to be confirmed</p>}
                   </div>
                   {s.onlineBookable && (
-                    <Link href={`/book?service=${s.slug}`} className="text-xs tracking-[0.14em] uppercase text-bronze-dark hover:underline underline-offset-4 shrink-0">Book</Link>
+                    <Link href={`/book?service=${s.slug}`} className="shrink-0 rounded-full border border-bronze/40 px-3 sm:px-4 py-2 text-xs tracking-[0.14em] uppercase text-bronze-dark transition-colors hover:bg-ink hover:text-accent hover:border-ink">Book</Link>
                   )}
                 </li>
               ))}

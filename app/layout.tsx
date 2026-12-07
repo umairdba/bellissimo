@@ -6,7 +6,7 @@ import "./globals.css";
 import { getSiteUrl } from "@/lib/seo";
 import { images } from "@/lib/images";
 
-export const viewport: Viewport = { themeColor: "#1c1917" };
+export const viewport: Viewport = { themeColor: "#0f0f10" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = await getSiteUrl();

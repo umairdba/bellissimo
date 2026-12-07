@@ -19,12 +19,12 @@ export default async function Packages() {
       {packages.length === 0 ? <p className="mt-10 text-stone">Packages are coming soon. In the meantime you can <Link className="underline" href="/book">book individual services</Link>.</p> : (
         <ul className="mt-12 grid gap-6 md:grid-cols-2">
           {packages.map((p) => (
-            <li key={p.id} className="border border-champagne p-7 flex flex-col">
+            <li key={p.id} className="card card-hover p-7 md:p-9 flex flex-col">
               <h2 className="text-2xl">{p.name}</h2>
               {p.description && <p className="mt-2 text-stone text-sm">{p.description}</p>}
               <ul className="mt-4 text-sm space-y-1">{p.services.map((s) => <li key={s.id}>· {s.name}</li>)}</ul>
               <p className="mt-5 text-xs text-stone">About {duration(p.duration)}</p>
-              <p className="mt-2"><span className="font-[family-name:var(--font-display)] text-3xl">{pkr(p.price)}</span> <s className="ml-2 text-stone">{pkr(p.regular)}</s> <span className="ml-2 text-sm text-bronze-dark">save {pkr(p.saving)}</span></p>
+              <p className="mt-2"><span className="font-[family-name:var(--font-display)] text-3xl">{pkr(p.price)}</span> <s className="ml-2 text-stone">{pkr(p.regular)}</s> <span className="ml-2 inline-block rounded-full bg-ink px-3 py-1 text-xs tracking-wide text-accent align-middle">save {pkr(p.saving)}</span></p>
               <p className="mt-6"><Link href="/book" className="btn btn-solid">Book this package</Link></p>
             </li>
           ))}
@@ -35,7 +35,7 @@ export default async function Packages() {
           <h2 id="mem-h" className="text-3xl">Memberships</h2>
           <p className="mt-2 text-stone max-w-2xl text-sm">Join once and save on every visit while your plan lasts. The discount is applied automatically when you book with the phone number and email you gave us. Ask at the salon or message us to join.</p>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">{plans.map((p) => (
-            <li key={p.id} className="border border-champagne p-7">
+            <li key={p.id} className="card card-hover p-7">
               <h3 className="text-2xl">{p.name}</h3>
               <p className="mt-2 font-[family-name:var(--font-display)] text-3xl">{p.percent}% off</p>
               <p className="text-sm text-stone">every booking for {p.months} month{p.months > 1 ? "s" : ""}</p>
