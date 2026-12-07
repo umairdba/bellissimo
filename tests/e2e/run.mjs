@@ -15,7 +15,7 @@ const sec = (s) => { section = s; console.log(`\n# ${s}`); };
 
 const env = { ...process.env, PORT: String(PORT), NODE_ENV: "production", DATA_DIR: mkdtempSync(path.join(tmpdir(), "bell-e2e-")),
   ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, SESSION_SECRET: "e2e-secret-e2e-secret-e2e-secret-1234", TRYON_PROVIDER: "mock" };
-delete env.DATABASE_URL;
+if (process.env.E2E_DATABASE_URL) env.DATABASE_URL = process.env.E2E_DATABASE_URL; else delete env.DATABASE_URL;
 const server = spawn("npx", ["next", "start", "-p", String(PORT)], { env, stdio: ["ignore", "pipe", "pipe"] });
 let serverLog = ""; server.stdout.on("data", (d) => (serverLog += d)); server.stderr.on("data", (d) => (serverLog += d));
 const stop = () => { try { server.kill("SIGTERM"); } catch {} };
@@ -167,7 +167,7 @@ try {
     const card = pg.locator("article, li, section").filter({ hasText: ref }).last();
     ok("booking appears under 'Customer says receipt sent'", (await card.count()) > 0 && /receipt sent/i.test(await pg.innerText("main")));
     await card.locator("select[name=method]").selectOption("easypaisa"); await card.locator("input[name=reference]").fill("EP-QA-1");
-    await card.getByRole("button", { name: /confirm/i }).click(); await pg.waitForLoadState("networkidle");
+    await card.getByRole("button", { name: /confirm/i }).click(); await pg.waitForLoadState("networkidle"); await pg.waitForTimeout(1500);
     ok("admin confirms booking", /confirmed|done/i.test(pg.url() + (await pg.innerText("body"))));
     await pg.goto(`${BASE}/booking/${token}`, { waitUntil: "networkidle" });
     ok("customer page now shows Confirmed", /confirmed/i.test(await pg.innerText("main")));
@@ -248,7 +248,7 @@ try {
     await nf.locator("input[name=name]").fill("QA Signature Cut"); await nf.locator("input[name=price]").fill("1250"); await nf.locator("input[name=duration]").fill("40");
     await nf.locator("input[name=bookable]").check(); await nf.locator("input[name=priceVerified]").check(); await nf.locator("input[name=durationConfirmed]").check();
     await nf.locator("input[name=staffIds]").first().check(); await go(ap, nf.getByRole("button", { name: "Add service" }));
-    ok("service added", /service added/i.test(await flash(ap)), await flash(ap));
+    await ap.waitForSelector("[role=status], [role=alert]", { timeout: 6000 }).catch(() => {}); ok("service added", /service added/i.test(await flash(ap)), await flash(ap));
     await ap.goto(BASE + "/services/men", { waitUntil: "networkidle" }); ok("new service and price appear on the public menu", /QA Signature Cut/.test(await ap.innerText("main")) && /1,250/.test(await ap.innerText("main")));
     await ap.goto(BASE + "/admin/services", { waitUntil: "networkidle" }); await ap.getByText("Add a new service", { exact: true }).click();
     const nf2 = ap.locator("details", { hasText: "Add a new service" }).first();
@@ -538,7 +538,7 @@ try {
     await ap.goto(BASE + "/admin/waitlist", { waitUntil: "networkidle" });
     ok("admin sees the waiting-list request", /Waitlist QA/.test(await ap.innerText("main")));
     ok("admin gets a WhatsApp link to message them", (await ap.locator('a[href^="https://wa.me/"]').count()) >= 1);
-    await go(ap, ap.getByRole("button", { name: /Mark Waitlist QA as notified/ })); ok("admin can mark them as told", /updated/i.test(await flash(ap)), await flash(ap));
+    await go(ap, ap.getByRole("button", { name: /Told: Waitlist QA/ })); ok("admin can mark them as told", /updated/i.test(await flash(ap)), await flash(ap));
     // club page
     await ap.goto(BASE + "/admin/club", { waitUntil: "networkidle" });
     await ap.locator("details", { hasText: "+ New plan" }).evaluate((d) => (d.open = true));

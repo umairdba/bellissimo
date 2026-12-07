@@ -67,7 +67,7 @@ export async function requireAdmin(role: "admin" | "manager" = "manager"): Promi
 
 /** First-run admin. Production needs ADMIN_EMAIL + ADMIN_PASSWORD; dev falls back to a documented local default. */
 export async function ensureBootstrapAdmin() {
-  const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM users WHERE role IN ('admin','manager')");
+  const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM users WHERE role IN ('admin','manager') AND is_active");
   if (rows[0].n > 0) return;
   let email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
   if (!email || !password) {

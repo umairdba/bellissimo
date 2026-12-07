@@ -58,7 +58,7 @@ const PRODUCTS: [string, "retail" | "salon_use", number, number, number, number,
   ["Beard Oil 30ml", "retail", 1200, 650, 12, 4, "men", 14], ["Styling Wax 100g", "retail", 1400, 800, 14, 5, "men", 16], ["Face Wash 150ml", "retail", 1100, 600, 12, 4, "both", 14], ["Hair Serum 50ml", "retail", 1600, 950, 10, 4, "women", 12], ["Gel Nail Polish", "retail", 900, 450, 18, 6, "women", 20],
   ["Hair Colour Tube", "salon_use", 0, 650, 40, 12, "women", 36], ["Developer 1L", "salon_use", 0, 900, 10, 3, "women", 10], ["Keratin Treatment Kit", "salon_use", 0, 9000, 5, 2, "women", 4], ["Wax Pack 500g", "salon_use", 0, 1200, 8, 3, "women", 8], ["Facial Cream Kit", "salon_use", 0, 2500, 8, 3, "both", 6], ["Disposable Gloves (box)", "salon_use", 0, 800, 8, 2, "both", 8],
 ];
-const SLOW_RULES: [string, number[], string, string, number][] = [["Quiet-hour offer", [1, 2, 3, 4], "11:00", "14:00", 15], ["Afternoon offer", [1, 2, 3, 4], "15:00", "17:00", 10]];
+const SLOW_RULES: [string, number[], string, string, number][] = [["Quiet-hour offer", [1, 2, 3, 4], "11:00", "14:00", 15], ["Afternoon offer", [1, 2, 3, 4], "15:00", "17:00", 15]];
 
 export async function demoStatus(q: Queryable = pool) {
   const r = (await q.query<{ c: number; a: number; r: number; w: number; e: number; p: number }>(

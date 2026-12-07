@@ -23,7 +23,7 @@ const sqlFiles = (dir: string) =>
 
 async function createPg(): Promise<Db> {
   const { Pool } = await import("pg");
-  const pg = new Pool({ connectionString: process.env.DATABASE_URL, max: 10, idleTimeoutMillis: 30_000 });
+  const pg = new Pool({ connectionString: process.env.DATABASE_URL, max: Number(process.env.PG_POOL_MAX ?? 5), idleTimeoutMillis: 30_000 });
   return {
     query: (sql, params) => pg.query(sql, params as never) as never,
     async tx(fn) {

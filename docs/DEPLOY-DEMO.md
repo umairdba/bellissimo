@@ -38,3 +38,8 @@ Push to GitHub and Render redeploys on its own.
 
 ## Optional later: keep the data (Neon)
 If the client needs the data to survive, create a free Neon database, add its connection string as `DATABASE_URL` in Render, remove `DEMO_AUTOLOAD`, and change the start command to `node scripts/migrate.mjs --seed && npm run start`. Tested locally against PostgreSQL 16, not yet on Neon.
+
+## Neon / Vercel quick path (one script)
+1. Create a Neon project (Postgres 16). Copy the pooled connection string.
+2. Open Neon SQL Editor, paste all of `db/deploy/bellissimo-full.sql`, run. (Or: `psql "CONNECTION_STRING" -f db/deploy/bellissimo-full.sql`.)
+3. Host env vars: `DATABASE_URL`, `SESSION_SECRET` (30+ random characters), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `NOINDEX=1`.

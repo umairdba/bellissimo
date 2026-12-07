@@ -25,7 +25,7 @@ export default async function Waitlist({ searchParams }: { searchParams: Promise
             <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
               {r.status === "waiting" && <a className="btn btn-line !min-h-10" href={wa(r.phone, r.full_name, r.service, salon.name, r.want_date)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>}
               {(["notified", "booked", "cancelled", "waiting"] as const).filter((s) => s !== r.status).map((s) => (
-                <form key={s} action={waitStatusAction}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value={s} /><button className="underline underline-offset-4 py-2" aria-label={`Mark ${r.full_name} as ${s}`}>{s === "notified" ? "Told" : s === "waiting" ? "Back to waiting" : s[0].toUpperCase() + s.slice(1)}</button></form>
+                <form key={s} action={waitStatusAction}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value={s} /><button className="underline underline-offset-4 py-2" aria-label={`${s === "notified" ? "Told" : s === "waiting" ? "Back to waiting" : s[0].toUpperCase() + s.slice(1)}: ${r.full_name}`}>{s === "notified" ? "Told" : s === "waiting" ? "Back to waiting" : s[0].toUpperCase() + s.slice(1)}</button></form>
               ))}
               <span className="text-xs text-stone capitalize">{r.status}</span>
             </div>
