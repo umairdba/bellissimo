@@ -1,0 +1,25 @@
+# Render Blueprint: one free web service, the app exactly as it is (embedded database, no Neon).
+# The free host forgets files when it sleeps, so DEMO_AUTOLOAD=1 refills the sample data every time it wakes.
+services:
+  - type: web
+    name: bellissimo
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: if [ "$DEMO_AUTOLOAD" = "1" ]; then npx tsx scripts/demo.ts load; fi; npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=320"
+      - key: DEMO_AUTOLOAD
+        value: "1"
+      - key: NOINDEX
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
