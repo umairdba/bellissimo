@@ -24,7 +24,7 @@ function PlanForm({ p }: { p?: PlanRow }) {
 }
 
 export default async function Club({ searchParams }: { searchParams: Promise<{ error?: string; done?: string }> }) {
-  await requireAdmin("manager");
+  await requireAdmin("admin");
   const sp = await searchParams;
   const [s, plans, members, bdays, salon] = await Promise.all([getPerkSettings(), listPlans(), listMembers(), upcomingBirthdays(30), getSalon()]);
   const sold = members.reduce((n, m) => n + m.paid_pkr, 0);

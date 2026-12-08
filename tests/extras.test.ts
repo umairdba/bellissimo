@@ -161,7 +161,7 @@ describe("quiet-hour wording and book-right-now", () => {
   test("quick mode accepts a slot sooner than the normal minimum notice", async () => {
     const { getAvailability } = await import("../lib/availability");
     await sql("UPDATE settings SET value='120'::jsonb WHERE key='booking.min_lead_minutes'");
-    await sql("INSERT INTO settings (key,value) VALUES ('booking.quick_lead_min','15') ON CONFLICT (key) DO UPDATE SET value='15'::jsonb");
+    await sql("INSERT INTO settings (key,value) VALUES ('booking.quick_lead_min','30') ON CONFLICT (key) DO UPDATE SET value='30'::jsonb");
     const svc = (await pool.query<{ id: number }>("SELECT id FROM services WHERE is_active AND online_bookable AND price_pkr IS NOT NULL ORDER BY id LIMIT 1")).rows[0].id;
     const now = new Date("2026-12-07T14:20:00+05:00"); // Monday
     const normal = await getAvailability(pool, { date: "2026-12-07", serviceIds: [svc], now });
@@ -169,6 +169,6 @@ describe("quiet-hour wording and book-right-now", () => {
     const first = (a: typeof normal) => a.slots[0]?.time ?? "99:99";
     assert.ok(quick.slots.length >= normal.slots.length);
     if (quick.slots.length) assert.ok(first(quick) < first(normal) || first(normal) === "99:99" || first(quick) === first(normal));
-    assert.ok(quick.slots.every((s) => s.time >= "14:35"), "never sooner than the quick notice");
+    assert.ok(quick.slots.every((s) => s.time >= "14:50"), "never sooner than the quick notice");
   });
 });

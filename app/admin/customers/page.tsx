@@ -10,7 +10,7 @@ export const metadata = { title: "Customers" };
 type SP = { q?: string; minVisits?: string; maxVisits?: string; lapsedDays?: string; sort?: string };
 
 export default async function Customers({ searchParams }: { searchParams: Promise<SP> }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const sp = await searchParams;
   const sort = sp.sort === "visits" || sp.sort === "spent" ? sp.sort : "recent";
   const rows = await listCustomers({ q: sp.q, minVisits: sp.minVisits as any, maxVisits: sp.maxVisits as any, lapsedDays: sp.lapsedDays as any, sort });
@@ -24,7 +24,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
         <div><L htmlFor="c-max">Visits at most</L><input id="c-max" name="maxVisits" inputMode="numeric" defaultValue={sp.maxVisits ?? ""} className={field} /></div>
         <div><L htmlFor="c-lap">Not seen for (days)</L><input id="c-lap" name="lapsedDays" inputMode="numeric" defaultValue={sp.lapsedDays ?? ""} className={field} /></div>
         <div><L htmlFor="c-sort">Sort by</L><select id="c-sort" name="sort" defaultValue={sort} className={field}><option value="recent">Most recent</option><option value="visits">Most visits</option><option value="spent">Most spent</option></select></div>
-        <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-3"><button className="btn btn-solid">Filter</button><Link href="/admin/customers" className="btn btn-line">Clear</Link><a href={`/admin/api/export?type=customers&${qs}`} className="btn btn-line">Download list (CSV)</a></div>
+        <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-3"><button className="btn btn-solid">Filter</button><Link href="/admin/customers" className="btn btn-line">Clear</Link>{me.role === "admin" && <a href={`/admin/api/export?type=customers&${qs}`} className="btn btn-line">Download list (CSV)</a>}</div>
       </form>
       <p className="mt-4 text-xs text-stone">Tip: “Visits at least 5” finds your regulars to thank with an offer. “Not seen for 60 days” finds customers to win back. “Visits at most 1” finds one-time visitors.</p>
       <p className="mt-6 text-sm text-stone">{rows.length} customer{rows.length === 1 ? "" : "s"}</p>

@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <header className="bg-ink text-ivory print:hidden">
         <div className="wrap py-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-          <p className="font-[family-name:var(--font-display)] text-lg">Bellissimo <span className="text-champagne text-sm">Admin</span></p>
+          <p className="font-[family-name:var(--font-display)] text-lg">Bellissimo <span className="text-champagne text-sm">Admin{admin?.role === "viewer" ? " · read-only" : ""}</span></p>
           {admin && (
             <nav aria-label="Admin" className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
               {NAV.filter((n) => !n.owner || admin.role === "admin").map((n) => (
@@ -43,7 +43,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           )}
         </div>
       </header>
-      <main id="main" className="flex-1 wrap py-10 w-full">{children}</main>
+      {admin?.role === "viewer" && (
+        <p data-readonly-banner className="bg-champagne/40 border-b border-champagne text-center text-sm py-2 px-4"><b>Read-only login.</b> You can look at everything here, but nothing can be changed, confirmed or exported.</p>
+      )}
+      <main id="main" data-readonly={admin?.role === "viewer" ? "true" : undefined} className="flex-1 wrap py-10 w-full">{children}</main>
     </>
   );
 }

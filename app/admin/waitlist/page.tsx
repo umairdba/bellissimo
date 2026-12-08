@@ -9,7 +9,7 @@ const wa = (phone: string, name: string, service: string | null, salon: string, 
   `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Assalam o Alaikum ${name}, this is ${salon}. A time has opened up${service ? ` for ${service}` : ""} on ${date}. Would you like it? Please reply and we'll book it for you.`)}`;
 
 export default async function Waitlist({ searchParams }: { searchParams: Promise<{ show?: string; error?: string; done?: string }> }) {
-  await requireAdmin("manager");
+  await requireAdmin();
   const sp = await searchParams; const show = ["waiting", "notified", "booked", "cancelled", "all"].includes(sp.show ?? "") ? sp.show! : "waiting";
   const [rows, salon] = await Promise.all([listWaitlist(show), getSalon()]);
   return (

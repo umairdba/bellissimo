@@ -663,6 +663,24 @@ try {
     ok("manager's nav hides owner-only links", (await mp.getByRole("link", { name: "Settings" }).count()) === 0);
     await mp.goto(BASE + "/admin/account"); ok("manager can't see the logins section", (await mp.getByRole("heading", { name: "Logins" }).count()) === 0);
     await mc.close();
+    // ---- read-only (viewer) login ----
+    await ap.goto(BASE + "/admin/account", { waitUntil: "networkidle" }); await ap.getByText("Add a login", { exact: true }).click();
+    await ap.fill("#u-e", "viewer@bellissimo.test"); await ap.selectOption("#u-r", "viewer"); await ap.fill("#u-p", "Quartz-Zebra-2027"); await go(ap, ap.getByRole("button", { name: "Create login" }));
+    ok("read-only login created", /login created/i.test(await flash(ap)), await flash(ap));
+    const vc = await browser.newContext(); const vp = await vc.newPage(); await signIn(vp, "viewer@bellissimo.test", "Quartz-Zebra-2027");
+    ok("read-only user sees the read-only banner", (await vp.locator("[data-readonly-banner]").count()) === 1);
+    for (const p of ["/admin/appointments", "/admin/payments", "/admin/customers", "/admin/messages", "/admin/reports", "/admin/account"]) { const r = await vp.goto(BASE + p); ok(`read-only user can open ${p}`, r.status() === 200 && !/\/admin\/login/.test(vp.url())); }
+    for (const p of ["/admin/settings", "/admin/services", "/admin/staff", "/admin/data", "/admin/club", "/admin/activity"]) { await vp.goto(BASE + p); ok(`read-only user is kept out of ${p}`, /\/admin\?error=/.test(vp.url()) || /\/admin$/.test(vp.url()), vp.url()); }
+    await vp.goto(BASE + "/admin/account"); ok("read-only user can't see the logins section", (await vp.getByRole("heading", { name: "Logins" }).count()) === 0);
+    const ex = await vc.request.get(BASE + "/admin/api/export?type=appointments"); ok("read-only user cannot export bookings", ex.status() === 403, String(ex.status()));
+    const ex2 = await vc.request.get(BASE + "/admin/api/export?type=customers"); ok("read-only user cannot export customers", ex2.status() === 403, String(ex2.status()));
+    const bk = await vc.request.get(BASE + "/admin/api/backup"); ok("read-only user cannot download a backup", bk.status() === 403, String(bk.status()));
+    await vp.goto(BASE + "/admin/messages", { waitUntil: "networkidle" });
+    const mbtn = vp.locator("main form button").first();
+    if (await mbtn.count()) { await go(vp, mbtn); ok("read-only user's change is refused by the server", /read-only/i.test(await flash(vp)) || /read-only/i.test(decodeURIComponent(vp.url())), vp.url()); }
+    else ok("read-only user's change is refused by the server (no message to try; skipped)", true);
+    await vp.goto(BASE + "/admin/payments"); const appr = vp.getByRole("button", { name: /confirm/i }); ok("read-only user can still view the payments queue", (await vp.locator("h1").count()) > 0);
+    await vc.close();
     await ap.goto(BASE + "/admin/account", { waitUntil: "networkidle" });
     await go(ap, ap.getByRole("button", { name: "Deactivate" }).first()); ok("login deactivated", /deactivated/i.test(await flash(ap)), await flash(ap));
     const dc = await browser.newContext(); const dp = await dc.newPage(); await dp.goto(BASE + "/admin/login"); await dp.fill("#email", "manager@bellissimo.test"); await dp.fill("#password", "Zebra-Quartz-2026"); await dp.getByRole("button", { name: /sign in/i }).click(); await dp.waitForTimeout(800);

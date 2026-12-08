@@ -31,15 +31,23 @@ function secret(): string {
 
 const sign = (v: string) => createHmac("sha256", secret()).update(v).digest("base64url");
 
+const PC_SQL = "COALESCE(floor(extract(epoch from password_changed_at) * 1000), 0)::bigint::text";
+
 export async function startSession(userId: string) {
-  const payload = Buffer.from(JSON.stringify({ uid: userId, exp: Date.now() + SESSION_HOURS * 3_600_000 })).toString("base64url");
+  // The cookie remembers the password version it was issued for; changing the password invalidates every older session (no clock comparison needed).
+  const pc = (await pool.query<{ pc: string }>(`SELECT ${PC_SQL} AS pc FROM users WHERE id = $1`, [userId])).rows[0]?.pc ?? "0";
+  const payload = Buffer.from(JSON.stringify({ uid: userId, pc, exp: Date.now() + SESSION_HOURS * 3_600_000 })).toString("base64url");
   (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/admin", maxAge: SESSION_HOURS * 3600,
   });
 }
 export async function endSession() { (await cookies()).delete({ name: COOKIE, path: "/admin" }); }
 
-export interface Admin { id: string; email: string; role: "admin" | "manager" }
+export type Role = "admin" | "manager" | "viewer";
+export interface Admin { id: string; email: string; role: Role }
+const RANK: Record<Role, number> = { viewer: 1, manager: 2, admin: 3 };
+/** Read-only logins can look at everything they are allowed to see but never change anything. */
+export const canWrite = (a: Pick<Admin, "role">) => a.role !== "viewer";
 
 export async function getAdmin(): Promise<Admin | null> {
   const raw = (await cookies()).get(COOKIE)?.value;
@@ -49,19 +57,19 @@ export async function getAdmin(): Promise<Admin | null> {
   const expected = sign(payload);
   if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
   try {
-    const { uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    const { uid, exp, pc } = JSON.parse(Buffer.from(payload, "base64url").toString());
     if (typeof exp !== "number" || exp < Date.now()) return null;
     const { rows } = await pool.query<Admin>(
-      "SELECT id, email, role FROM users WHERE id = $1 AND is_active AND role IN ('admin','manager')", [uid]);
+      `SELECT id, email, role FROM users WHERE id = $1 AND is_active AND role IN ('admin','manager','viewer') AND ${PC_SQL} = $2`, [uid, String(pc ?? "0")]);
     return rows[0] ?? null;
   } catch { return null; }
 }
 
-/** Signed-in staff only. Pass "admin" for owner-level pages (settings, services, staff, logins); managers are sent back to the dashboard. */
-export async function requireAdmin(role: "admin" | "manager" = "manager"): Promise<Admin> {
+/** Signed-in staff only. Default: any staff login (including read-only viewers). Pass "manager" to exclude viewers or "admin" for owner-level pages. */
+export async function requireAdmin(min: Role = "viewer"): Promise<Admin> {
   const a = await getAdmin();
   if (!a) redirect("/admin/login");
-  if (role === "admin" && a.role !== "admin") redirect("/admin?error=" + encodeURIComponent("That area is for the salon owner/admin only."));
+  if (RANK[a.role] < RANK[min]) redirect("/admin?error=" + encodeURIComponent("That area is not available to your login."));
   return a;
 }
 

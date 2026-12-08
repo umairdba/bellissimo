@@ -47,6 +47,7 @@ export default async function Data({ searchParams }: { searchParams: Promise<{ e
         <form action={deleteOldAction} className={`${box} mt-6 border-red-800/40`}>{hidden}<h2 className="text-xl text-red-900">2b. Delete permanently</h2>
           <p className="mt-2 text-sm">This cannot be undone. Payments and receipts of these bookings are deleted too. Download the CSV above first if you need the figures for your accounts.</p>
           <div className="mt-3"><Check name="messages" label="Also delete handled contact messages" defaultChecked /><Check name="customers" label="Also delete customers who have no bookings left" hint="Their reviews stay, with the name they chose." /></div>
+          <div className="mt-3"><Check name="exported" label="I have downloaded the CSV backup above" hint="Required. Deleted data cannot be recovered." /></div>
           <div className="mt-3 max-w-xs"><L htmlFor="d-conf">Type DELETE to confirm</L><input id="d-conf" name="confirm" autoComplete="off" className={field} /></div>
           <button className="btn btn-solid mt-4" disabled={pv.to_delete === 0 && pv.messages === 0}>Delete permanently</button></form>
       </>)}

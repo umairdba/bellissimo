@@ -365,3 +365,34 @@ describe("logins & passwords", () => {
     await setLoginActive(other, ADMIN, true); await rejects(setLoginActive(ADMIN, "00000000-0000-0000-0000-000000000000", false), /not found/);
   });
 });
+
+describe("security hardening (migration 016)", () => {
+  test("a read-only viewer login can be created, listed and deactivated", async () => {
+    await createStaffLogin(ADMIN, { email: "viewer-qa@test.pk", password: "Viewer-Pass-2026", role: "viewer" });
+    assert.equal((await one<{ role: string }>("SELECT role FROM users WHERE email='viewer-qa@test.pk'")).role, "viewer");
+    await rejects(createStaffLogin(ADMIN, { email: "x-qa@test.pk", password: "Viewer-Pass-2026", role: "superuser" }), /Choose a role/);
+  });
+  test("changing a password stamps password_changed_at (old sessions stop working)", async () => {
+    const id = (await one<{ id: string }>("SELECT id FROM users WHERE email='viewer-qa@test.pk'")).id;
+    assert.equal((await one<{ p: any }>("SELECT password_changed_at p FROM users WHERE id=$1", [id])).p, null);
+    await changePassword(id, "Viewer-Pass-2026", "Another-Pass-2027", "Another-Pass-2027");
+    assert.ok((await one<{ p: any }>("SELECT password_changed_at p FROM users WHERE id=$1", [id])).p);
+  });
+  test("a booking whose time has passed cannot be confirmed", async () => {
+    await freshDay(); const r = await hold({ time: "15:00" }); const id = await idOf(r.token);
+    await sql("UPDATE appointments SET starts_at = now() - interval '2 hours', ends_at = now() - interval '1 hour' WHERE id=$1", [id]);
+    await rejects(confirmBooking(ADMIN, { appointmentId: id, method: "cash" }), /already passed/);
+  });
+  test("database rate limiter blocks after the maximum and failure counters clear", async () => {
+    const { dbLimited, dbBlocked, dbRecordFailure, dbClear } = await import("../lib/ratelimit");
+    const k = `t:${Date.now()}`;
+    const out: boolean[] = []; for (let i = 0; i < 4; i++) out.push(await dbLimited(k, 3, 60_000));
+    assert.deepEqual(out, [false, false, false, true]);
+    const f = `f:${Date.now()}`;
+    assert.equal(await dbBlocked(f, 2, 60_000), false); await dbRecordFailure(f); await dbRecordFailure(f);
+    assert.equal(await dbBlocked(f, 2, 60_000), true); await dbClear(f); assert.equal(await dbBlocked(f, 2, 60_000), false);
+  });
+  test("quick-booking notice cannot be set under 30 minutes", async () => {
+    await rejects(saveBookingRules(ADMIN, { advance: "500", hold: "15", review: "24", interval: "15", lead: "120", maxDays: "30", quickLead: "10", policy: "An advance payment of Rs. 500 is required." }), /Right-now/);
+  });
+});

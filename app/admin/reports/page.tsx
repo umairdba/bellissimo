@@ -12,7 +12,7 @@ const Stat = ({ label, value, sub }: { label: string; value: string | number; su
   <div className={box}><p className="eyebrow">{label}</p><p className="mt-2 font-[family-name:var(--font-display)] text-3xl">{value}</p>{sub && <p className="mt-1 text-xs text-stone">{sub}</p>}</div>);
 
 export default async function Reports({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const sp = await searchParams;
   let r: Awaited<ReturnType<typeof report>> | null = null, error = "";
   try { r = await report(sp.from, sp.to); } catch (e) { if (e instanceof BookingError) error = e.message; else throw e; }
@@ -25,7 +25,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
         <div><L htmlFor="rp-f">From</L><input id="rp-f" type="date" name="from" defaultValue={r?.from ?? sp.from} className={field} /></div>
         <div><L htmlFor="rp-t">To</L><input id="rp-t" type="date" name="to" defaultValue={r?.to ?? sp.to} className={field} /></div>
         <button className="btn btn-line">Show</button>
-        {r && <a className="btn btn-line" href={`/admin/api/export?type=appointments&from=${r.from}&to=${r.to}`}>Download bookings (CSV)</a>}
+        {r && me.role !== "viewer" && <a className="btn btn-line" href={`/admin/api/export?type=appointments&from=${r.from}&to=${r.to}`}>Download bookings (CSV)</a>}
       </form>
       <div className="mt-6"><Flash error={error} /></div>
       {r && (<>

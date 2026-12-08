@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { createHold, type HoldInput } from "../booking";
 import { BookingError } from "../errors";
-import { limited } from "../ratelimit";
+import { dbLimited, limited } from "../ratelimit";
 import { pool } from "../db";
 import { buildQuote } from "../offers";
 import { normalisePhone } from "../booking";
@@ -12,7 +12,11 @@ export type HoldResult = { ok: true; token: string } | { ok: false; error: strin
 
 export async function holdAppointment(input: HoldInput): Promise<HoldResult> {
   const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
-  if (limited(`hold:${ip}`, 10, 10 * 60_000)) return { ok: false, error: "Too many booking attempts. Please wait a few minutes or call the salon." };
+  const tooMany = { ok: false as const, error: "Too many booking attempts. Please wait a few minutes or call the salon." };
+  if (await dbLimited(`hold:${ip}`, 10, 10 * 60_000)) return tooMany;
+  // one phone number can't tie up the diary either (stops someone blocking slots with endless fake holds)
+  const digits = String(input.phone ?? "").replace(/\D/g, "").slice(-10);
+  if (digits.length >= 7 && await dbLimited(`holdphone:${digits}`, 8, 60 * 60_000)) return tooMany;
   try {
     const ids = Array.isArray(input.serviceIds) ? input.serviceIds.map(Number).filter((n) => Number.isInteger(n) && n > 0) : [];
     const { token } = await createHold({

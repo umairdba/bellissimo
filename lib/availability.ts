@@ -55,7 +55,7 @@ export async function getAvailability(
   const cfg = await settingsMap(q, ["booking.slot_interval_min", "booking.min_lead_minutes", "booking.quick_lead_min", "booking.max_advance_days", "salon.hours"]);
   const interval: number = cfg["booking.slot_interval_min"] ?? 15;
   const normalLead: number = cfg["booking.min_lead_minutes"] ?? 120;
-  const lead: number = p.quick ? Math.min(normalLead, Number(cfg["booking.quick_lead_min"] ?? 15)) : normalLead;
+  const lead: number = p.quick ? Math.min(normalLead, Math.max(30, Number(cfg["booking.quick_lead_min"] ?? 30))) : normalLead;
   const maxDays: number = cfg["booking.max_advance_days"] ?? 30;
 
   const today = localDate(now);

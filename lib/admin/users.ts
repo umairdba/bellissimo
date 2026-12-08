@@ -17,7 +17,7 @@ export async function changePassword(adminId: string, current: string, next: str
     if (!u || !verifyPassword(current, u.password_hash)) throw new BookingError("Your current password is incorrect.");
     checkPassword(next, u.email);
     if (verifyPassword(next, u.password_hash)) throw new BookingError("Choose a password different from the current one.");
-    await q.query("UPDATE users SET password_hash = $2 WHERE id = $1", [adminId, hashPassword(next)]);
+    await q.query("UPDATE users SET password_hash = $2, password_changed_at = now() WHERE id = $1", [adminId, hashPassword(next)]);
     await audit(q, adminId, "user.password_change", "user", adminId);
   });
 }
@@ -25,7 +25,7 @@ export async function changePassword(adminId: string, current: string, next: str
 export async function createStaffLogin(adminId: string, f: { email: string; password: string; role: string }) {
   const email = text(f.email, 160).toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new BookingError("Please enter a valid email address.");
-  if (!["admin", "manager"].includes(f.role)) throw new BookingError("Choose a role.");
+  if (!["admin", "manager", "viewer"].includes(f.role)) throw new BookingError("Choose a role.");
   checkPassword(f.password, email);
   try {
     await pool.tx(async (q) => {
@@ -38,7 +38,7 @@ export async function createStaffLogin(adminId: string, f: { email: string; pass
 export async function setLoginActive(adminId: string, userId: string, active: boolean) {
   if (!active && userId === adminId) throw new BookingError("You can't deactivate your own login.");
   await pool.tx(async (q) => {
-    const u = (await q.query<{ role: string; is_active: boolean }>("SELECT role, is_active FROM users WHERE id = $1 AND role IN ('admin','manager') FOR UPDATE", [userId])).rows[0];
+    const u = (await q.query<{ role: string; is_active: boolean }>("SELECT role, is_active FROM users WHERE id = $1 AND role IN ('admin','manager','viewer') FOR UPDATE", [userId])).rows[0];
     if (!u) throw new BookingError("Login not found.");
     if (!active && u.role === "admin" && (await q.query<{ n: number }>("SELECT count(*)::int n FROM users WHERE role = 'admin' AND is_active AND id <> $1", [userId])).rows[0].n === 0)
       throw new BookingError("At least one active admin must remain.");
@@ -48,4 +48,4 @@ export async function setLoginActive(adminId: string, userId: string, active: bo
 }
 
 export const listLogins = async () => (await pool.query<{ id: string; email: string; role: string; is_active: boolean; last_login_at: string | null }>(
-  "SELECT id, email, role, is_active, last_login_at FROM users WHERE role IN ('admin','manager') ORDER BY created_at")).rows;
+  "SELECT id, email, role, is_active, last_login_at FROM users WHERE role IN ('admin','manager','viewer') ORDER BY created_at")).rows;

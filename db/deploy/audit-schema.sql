@@ -249,6 +249,13 @@ WITH expected(kind, item) AS (VALUES
   ('COL','time_blocks.period|tstzrange'),
   ('COL','time_blocks.reason|text'),
   ('COL','time_blocks.staff_id|integer'),
+  ('COL','users.password_changed_at|timestamp with time zone'),
+  ('COL','rate_hits.at|timestamp with time zone'),
+  ('COL','rate_hits.id|bigint'),
+  ('COL','rate_hits.key|text'),
+  ('IDX','rate_hits_key_at_idx'),
+  ('IDX','rate_hits_pkey'),
+  ('SEQ','rate_hits_id_seq'),
   ('COL','users.created_at|timestamp with time zone'),
   ('COL','users.email|USER-DEFINED'),
   ('COL','users.id|uuid'),
@@ -551,8 +558,10 @@ data_checks AS (
   UNION ALL SELECT 'DATA', 'staff (need >=1 active)', count(*)::text FROM staff WHERE is_active HAVING count(*) < 1
   UNION ALL SELECT 'DATA', 'settings (need >=20)', count(*)::text FROM settings HAVING count(*) < 20
   UNION ALL SELECT 'DATA', 'active admin user (need >=1)', count(*)::text FROM users WHERE role='admin' AND is_active HAVING count(*) < 1
-  UNION ALL SELECT 'DATA', 'admin password hash must start with scrypt$', email::text FROM users WHERE role IN ('admin','manager') AND is_active AND password_hash NOT LIKE 'scrypt$%'
-  UNION ALL SELECT 'DATA', 'migrations recorded (need 15)', count(*)::text FROM schema_migrations HAVING count(*) < 15
+  UNION ALL SELECT 'DATA', 'admin password hash must start with scrypt$', email::text FROM users WHERE role IN ('admin','manager','viewer') AND is_active AND password_hash NOT LIKE 'scrypt$%'
+  UNION ALL SELECT 'DATA', 'migrations recorded (need 16)', count(*)::text FROM schema_migrations HAVING count(*) < 16
+  UNION ALL SELECT 'DATA', 'user_role enum is missing the read-only value viewer', '' WHERE NOT EXISTS (SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'user_role' AND e.enumlabel = 'viewer')
+  UNION ALL SELECT 'DATA', 'booking.quick_lead_min must be at least 30', value::text FROM settings WHERE key = 'booking.quick_lead_min' AND (value)::text ~ '^"?[0-9]+"?$' AND trim(both '"' from (value)::text)::int < 30
 )
 SELECT * FROM missing
 UNION ALL SELECT * FROM data_checks

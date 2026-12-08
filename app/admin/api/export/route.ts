@@ -15,9 +15,11 @@ const file = (name: string, body: string) => new NextResponse(body, { headers: {
 export async function GET(req: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (admin.role === "viewer") return NextResponse.json({ error: "Read-only logins cannot export data" }, { status: 403 });
   const u = new URL(req.url); const g = (k: string) => u.searchParams.get(k) ?? "";
   try {
     if (g("type") === "customers") {
+      if (admin.role !== "admin") return NextResponse.json({ error: "Owner/admin only" }, { status: 403 });
       const rows = await listCustomers({ q: g("q"), minVisits: g("minVisits") as any, maxVisits: g("maxVisits") as any, lapsedDays: g("lapsedDays") as any, sort: (g("sort") as any) || "recent" }, 5000);
       return file("customers.csv", toCsv(["Name", "Phone", "Email", "Completed visits", "Total spent (Rs.)", "First visit", "Last visit", "Upcoming"],
         rows.map((c) => [c.full_name, c.phone, c.email, c.visits, c.spent, c.first_visit ? fmtDate(new Date(c.first_visit)) : "", c.last_visit ? fmtDate(new Date(c.last_visit)) : "", c.upcoming])));

@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { markPaymentSent } from "../review";
-import { limited } from "../ratelimit";
+import { dbLimited } from "../ratelimit";
 
 export interface SentState { ok: boolean; error?: string }
 
@@ -12,7 +12,7 @@ export interface SentState { ok: boolean; error?: string }
  */
 export async function markReceiptSent(token: string, _prev: SentState): Promise<SentState> {
   const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
-  if (limited(`sent:${ip}`, 15, 10 * 60_000)) return { ok: false, error: "Too many attempts. Please wait a few minutes." };
+  if (await dbLimited(`sent:${ip}`, 15, 10 * 60_000)) return { ok: false, error: "Too many attempts. Please wait a few minutes." };
   if (!/^[0-9a-f]{48}$/.test(token)) return { ok: false, error: "Invalid booking link." };
 
   try {

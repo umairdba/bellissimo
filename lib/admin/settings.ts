@@ -50,7 +50,7 @@ export async function saveBookingRules(adminId: string, f: Record<string, unknow
   const interval = int(f.interval, "Time-slot spacing", 5, 120);
   if (![5, 10, 15, 20, 30, 45, 60, 120].includes(interval)) throw new BookingError("Time-slot spacing must be 5, 10, 15, 20, 30, 45 or 60 minutes.");
   const lead = int(f.lead, "Minimum notice (minutes)", 0, 2880);
-  const quickLead = int(f.quickLead ?? 15, "Right-now notice (minutes)", 0, 240);
+  const quickLead = int(f.quickLead ?? 30, "Right-now notice (minutes)", 30, 240); // never under 30: the stylist needs time to prepare
   const maxDays = int(f.maxDays, "Book how many days ahead", 1, 365);
   let policy = text(f.policy, 1000);
   if (policy.length < 10) throw new BookingError("Please enter the booking policy text.");

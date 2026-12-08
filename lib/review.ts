@@ -40,6 +40,7 @@ export async function confirmInTx(q: Queryable, adminId: string, input: ConfirmI
       WHERE a.id = $1 AND a.status IN ('held','payment_submitted','expired') FOR UPDATE OF a`, [input.appointmentId]);
   const r = rows[0];
   if (!r) throw new BookingError("This booking is no longer awaiting confirmation.");
+  if (new Date(r.starts_at).getTime() < Date.now()) throw new BookingError("This appointment time has already passed, so it can't be confirmed. Reject it, or book a new time with the customer.");
   const pay = await q.query<{ id: string }>("SELECT id FROM payments WHERE appointment_id = $1 AND kind = 'advance' AND status = 'submitted' LIMIT 1", [r.id]);
   let paymentId = pay.rows[0]?.id;
   if (!paymentId) {

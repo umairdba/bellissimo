@@ -148,3 +148,12 @@ The first admin is created by the app from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (set
 - **Buttons:** primary = copper gradient with dark text (white text on orange fails contrast), lift on hover; secondary = outline.
 - **New:** hero trust cards (rating, online discount), "Most requested" tap-to-book cards, numbered "why" list, review cards with average rating, phone-only sticky Call / Book bar, card styling on service, stylist, package and review pages.
 - Kept: opening curtain, hair-cutting canvas, slow image drift, scroll reveals and the scissors divider.
+
+## Security hardening (migration 016)
+- **Read-only logins:** Admin > Account > Add a login > *Read-only*. A read-only user can view bookings, payments, customers, reports and messages but every change is refused by the server (not just hidden), exports and backups return 403, and owner-only pages are closed.
+- **Sessions:** changing a password signs out every other session of that user.
+- **Rate limits:** sign-in, hold, receipt-sent and customer-request limits are stored in the database (`rate_hits`), so they work on Vercel. One phone number may create 8 holds per hour.
+- **Quick booking:** "Book right now" notice is never under 30 minutes; a booking whose time has passed cannot be confirmed.
+- **Data:** customer CSV export is admin-only; permanent delete needs the "I downloaded the CSV" tick plus typing DELETE.
+- **Headers/pages:** CSP (frame-ancestors, form-action, base-uri, object-src), HSTS, branded error and 404 pages.
+- Deploy: re-run `db/deploy/bellissimo-full.sql` (resets data) or just `npm run build` with `DATABASE_URL` set and run `node scripts/migrate.mjs` to apply 016 to an existing database.

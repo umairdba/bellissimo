@@ -46,7 +46,8 @@ export async function restoreArchived(adminId: string) {
 }
 
 /** Permanent. Removes finished bookings older than the cut-off with their payments and receipts. Export first. */
-export async function deleteOld(adminId: string, d: string, o: { confirm: string; messages: boolean; customers: boolean }) {
+export async function deleteOld(adminId: string, d: string, o: { confirm: string; messages: boolean; customers: boolean; exported?: boolean }) {
+  if (o.exported === false) throw new BookingError("Tick the box to confirm you have downloaded the CSV backup first.");
   if (o.confirm.trim() !== "DELETE") throw new BookingError('Type DELETE (in capitals) to confirm.');
   const b = before(d);
   return pool.tx(async (q) => {

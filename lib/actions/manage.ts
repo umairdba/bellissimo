@@ -1,8 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getAdmin, type Admin } from "../auth";
-import { BookingError } from "../errors";
+import { canWrite, getAdmin, startSession, type Admin } from "../auth";
+import { BookingError, READ_ONLY } from "../errors";
 import { saveBookingRules, saveHours, savePayments, saveProfile } from "../admin/settings";
 import { saveCategory, saveService } from "../admin/catalog";
 import { addTimeOff, removeTimeOff, saveSchedule, saveStaff } from "../admin/staff";
@@ -32,9 +32,10 @@ function withParam(path: string, k: string, v: string) {
   return `${base}${base.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(v)}${hash ? "#" + hash : ""}`;
 }
 
-async function run(role: "admin" | "manager", back: string, done: string, fn: (a: Admin) => Promise<string | { to?: string; done?: string } | void>): Promise<never> {
+async function run(role: "admin" | "manager" | "viewer", back: string, done: string, fn: (a: Admin) => Promise<string | { to?: string; done?: string } | void>, selfService = false): Promise<never> {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");
+  if (!canWrite(admin) && !selfService) redirect(withParam(back, "error", READ_ONLY));
   if (role === "admin" && admin.role !== "admin") redirect("/admin?error=" + encodeURIComponent("That action is for the salon owner/admin only."));
   let to: string;
   try {
@@ -126,7 +127,11 @@ export async function messageHandledAction(f: FormData) {
 
 // ---- account / logins ----
 export async function changePasswordAction(f: FormData) {
-  await run("manager", "/admin/account", "Password changed.", (a) => changePassword(a.id, String(f.get("current") ?? ""), String(f.get("next") ?? ""), String(f.get("confirm") ?? "")));
+  // Any login (including read-only) may change its own password. Every other session of this user is signed out; this one is renewed.
+  await run("viewer", "/admin/account", "Password changed. Other devices were signed out.", async (a) => {
+    await changePassword(a.id, String(f.get("current") ?? ""), String(f.get("next") ?? ""), String(f.get("confirm") ?? ""));
+    await startSession(a.id);
+  }, true);
 }
 export async function createLoginAction(f: FormData) {
   await run("admin", "/admin/account", "Login created.", (a) => createStaffLogin(a.id, { email: String(f.get("email") ?? ""), password: String(f.get("password") ?? ""), role: String(f.get("role") ?? "") }));
@@ -190,7 +195,7 @@ export async function archiveAction(f: FormData) {
 export async function unarchiveAction() { await run("admin", "/admin/data", "", async (a) => ({ done: `${await restoreArchived(a.id)} bookings restored.` })); }
 export async function deleteOldAction(f: FormData) {
   await run("admin", "/admin/data", "", async (a) => {
-    const r = await deleteOld(a.id, cutoffFor(String(f.get("preset") ?? ""), String(f.get("custom") ?? "")), { confirm: String(f.get("confirm") ?? ""), messages: bool(f.get("messages")), customers: bool(f.get("customers")) });
+    const r = await deleteOld(a.id, cutoffFor(String(f.get("preset") ?? ""), String(f.get("custom") ?? "")), { confirm: String(f.get("confirm") ?? ""), messages: bool(f.get("messages")), customers: bool(f.get("customers")), exported: bool(f.get("exported")) });
     return { done: `Deleted ${r.appointments} booking(s), ${r.messages} message(s), ${r.customers} customer(s).` };
   });
 }

@@ -2,7 +2,7 @@
 -- Bellissimo Hair Salon: COMPLETE PostgreSQL 16 deployment script
 -- One paste on an empty (or existing) database rebuilds everything:
 --   1. drops every Bellissimo table, type and function (CASCADE)
---   2. creates the full schema (migrations 001-015 merged, in order)
+--   2. creates the full schema (migrations 001-016 merged, in order)
 --   3. loads the required lookup data (branch, categories, services, staff,
 --      schedules, settings) plus clearly-marked DEMO data (customers,
 --      bookings of the last 30 days, payments, receipts, reviews, vouchers,
@@ -17,7 +17,7 @@
 DROP TABLE IF EXISTS
   appointment_services, appointments, audit_log, branches, contact_messages, customers, expenses,
   inventory_movements, membership_plans, memberships, notifications, payments, products, promotions,
-  receipts, reschedule_requests, reviews, service_categories, service_package_items, service_packages,
+  rate_hits, receipts, reschedule_requests, reviews, service_categories, service_package_items, service_packages,
   services, settings, slow_hour_rules, staff, staff_breaks, staff_photos, staff_schedules, staff_services,
   time_blocks, users, voucher_redemptions, vouchers, waitlist, schema_migrations CASCADE;
 DROP TYPE IF EXISTS appointment_status, audience, notif_channel, notif_status, payment_kind, payment_method,
@@ -673,6 +673,18 @@ INSERT INTO settings (key, value) VALUES ('booking.quick_lead_min', '15') ON CON
 -- Sample quiet-hour rules are 15% (10% online booking + 5% extra). Only sample (demo) rules are touched; rules the owner created are left alone.
 UPDATE slow_hour_rules SET percent = 15 WHERE is_demo AND percent = 10;
 
+-- ---------- schema: 016_security.sql ----------
+-- Security hardening: read-only "viewer" role, session revocation on password change, DB-backed rate limits, safer quick-booking notice.
+ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'viewer';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at timestamptz;
+
+CREATE TABLE IF NOT EXISTS rate_hits (
+  id  bigserial PRIMARY KEY,
+  key text NOT NULL,
+  at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS rate_hits_key_at_idx ON rate_hits (key, at DESC);
+
 -- ---------- migration bookkeeping (so scripts/migrate.mjs sees everything as applied) ----------
 CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 INSERT INTO schema_migrations (name) VALUES
@@ -690,7 +702,8 @@ INSERT INTO schema_migrations (name) VALUES
   ('012_bridal_enquiries.sql'),
   ('013_staff_photos.sql'),
   ('014_quick_booking.sql'),
-  ('015_quiet_hours_15.sql')
+  ('015_quiet_hours_15.sql'),
+  ('016_security.sql')
 ON CONFLICT DO NOTHING;
 
 -- ---------- data: required lookup data + DEMO data ----------
@@ -4637,6 +4650,9 @@ SELECT pg_catalog.setval('public.waitlist_id_seq', 6, true);
 
 \unrestrict U9PAdCFSupvN2U204cPufB54SpPVDPPSqXsKs9DaeazRxxB1xloPv8R5ZyeN819
 
+
+-- ---------- 016: "Book right now" never closer than 30 minutes ----------
+UPDATE settings SET value = '30'::jsonb WHERE key = 'booking.quick_lead_min' AND (value)::text IN ('15', '"15"', '0', '5', '10');
 
 -- ---------- done ----------
 SELECT 'Bellissimo database ready' AS status, (SELECT count(*) FROM services) AS services, (SELECT count(*) FROM staff) AS staff, (SELECT count(*) FROM reviews) AS reviews, (SELECT count(*) FROM appointments) AS demo_bookings;
